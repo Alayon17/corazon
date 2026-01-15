@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <title>Corazón interactivo completo</title>
+    <style>
+
+body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+    background: radial-gradient(circle at 50% 20%, #111827 0%, #0b1220 60%);
+    transition: background 1s ease;
+    overflow: hidden;
+}
+
+    .heart {
+        width: 180px;
+        height: 180px;
+        cursor: pointer;
+        transition: transform 0.2s ease;
+        z-index: 10;
+    }
+
+    .heart path {
+        fill: #e11d48;
+        transition: fill 0.25s ease;
+    }
+
+    .heart.active path {
+        fill: #ff4d6d;
+    }
+
+    /* Latido al hover */
+    .heart:hover {
+        animation: beat 0.9s ease-in-out infinite;
+    }
+
+    @keyframes beat {
+        0%   { transform: scale(1); }
+        30%  { transform: scale(1.12); }
+        50%  { transform: scale(1.06); }
+        70%  { transform: scale(1.18); }
+        100% { transform: scale(1); }
+    }
+
+    /* Partículas */
+    .particle {
+        position: absolute;
+        width: 12px;
+        height: 12px;
+        background: #ff4d6d;
+        border-radius: 50%;
+        pointer-events: none;
+        animation: explode 0.8s forwards;
+    }
+
+    @keyframes explode {
+        from {
+            transform: scale(1) translate(0,0);
+            opacity: 1;
+        }
+        to {
+            transform: scale(0.5) translate(var(--x), var(--y));
+            opacity: 0;
+        }
+    }
+
+    </style>
+</head>
+<body>
+    <svg class="heart" id="heart" viewBox="0 0 100 90">
+        <path d="M50 82
+            C 48 80, 20 60, 12 46
+            C 4 32, 10 16, 24 12
+            C 34 9, 44 14, 50 22
+            C 56 14, 66 9, 76 12
+            C 90 16, 96 32, 88 46
+            C 80 60, 52 80, 50 82 Z"/>
+    </svg>
+
+    <script>
+    const heart = document.getElementById('heart');
+    const body = document.body;
+
+    // Lista de gradientes de fondo
+    const gradients = [
+        "radial-gradient(circle at 50% 20%, #111827 0%, #0b1220 60%)",
+        "radial-gradient(circle at 50% 20%, #ff9a9e 0%, #fad0c4 100%)",
+        "radial-gradient(circle at 50% 20%, #a1c4fd 0%, #c2e9fb 100%)",
+        "radial-gradient(circle at 50% 20%, #fbc2eb 0%, #a6c1ee 100%)",
+        "radial-gradient(circle at 50% 20%, #ffecd2 0%, #fcb69f 100%)",
+        "radial-gradient(circle at 50% 20%, #84fab0 0%, #8fd3f4 100%)",
+        "radial-gradient(circle at 50% 20%, #d4fc79 0%, #96e6a1 100%)"
+    ];
+
+    let currentIndex = 0;
+
+    heart.addEventListener('click', (e) => {
+        heart.classList.toggle('active');
+
+      // Cambiar fondo con variación de colores
+        currentIndex = (currentIndex + 1) % gradients.length;
+        body.style.background = gradients[currentIndex];
+
+      // Crear partículas
+        for (let i = 0; i < 12; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'particle';
+
+        // Posición inicial en el centro del corazón
+        particle.style.left = e.pageX + 'px';
+        particle.style.top = e.pageY + 'px';
+
+        // Dirección aleatoria
+        const angle = Math.random() * 2 * Math.PI;
+        const distance = 80 + Math.random() * 40;
+        const x = Math.cos(angle) * distance + 'px';
+        const y = Math.sin(angle) * distance + 'px';
+
+        particle.style.setProperty('--x', x);
+        particle.style.setProperty('--y', y);
+
+        document.body.appendChild(particle);
+
+        // Eliminar después de la animación
+        particle.addEventListener('animationend', () => {
+        particle.remove();
+        });
+    }
+    });
+    </script>
+</body>
+</html>
